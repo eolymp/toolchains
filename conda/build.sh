@@ -47,6 +47,7 @@ while read -r platform sha256 url; do
       ;;
   esac
 done < "$here/pins.txt"
+"$root/$python" "$(native "$here/../python/install.py")" "$(native "$here/../python/requirements.txt")" | tr -d '\r' >> "$root/licenses/packages.txt"
 
 for record in "$root"/gcc/conda-meta/*.json; do
   package="$(jq -r .extracted_package_dir "$record")"
@@ -83,6 +84,7 @@ printf '#include <bits/stdc++.h>\nint main() { std::vector<int> v{3, 1, 2}; std:
 PATH="$(dirname "$test/unpacked/$cxx"):$PATH" "$test/unpacked/$cxx" -std=c++23 -O2 $(jq -r '.[]' <<< "$flags") "$(native "$test/a.cpp")" -o "$(native "$test/a")"
 [ "$("$test/a" | tr -d '\r')" = 13 ]
 "$test/unpacked/$python" -c 'import sys; assert sys.version_info[:2] == (3, 14)'
+"$test/unpacked/$python" -c 'import numpy, pandas, sortedcontainers'
 
 clangd=""
 for candidate in clangd/bin/clangd clangd/bin/clangd.exe gcc/bin/clangd; do

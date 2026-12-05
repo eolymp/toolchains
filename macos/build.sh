@@ -46,6 +46,7 @@ while read -r platform sha256 url; do
   fetch "$url" "$file" "$sha256"
   tar -xzf "$file" -C "$root"
 done < "$here/pins.txt"
+"$root/python/bin/python3" "$here/../python/install.py" "$here/../python/requirements.txt" >> "$root/licenses/packages.txt"
 
 tar -xf "$(ls "$sources"/files/gcc-14.*.tar.*)" -C "$work" '*/COPYING*'
 cp "$work"/gcc-*/COPYING* "$root/licenses/"
@@ -62,6 +63,7 @@ printf '#include <bits/stdc++.h>\nint main() { std::vector<int> v{3, 1, 2}; std:
 SDKROOT="$(xcrun --show-sdk-path)" "$test/unpacked/$cxx" -std=c++23 -O2 -static-libstdc++ -static-libgcc "$test/a.cpp" -o "$test/a"
 [ "$("$test/a")" = 13 ]
 "$test/unpacked/python/bin/python3" -c 'import sys; assert sys.version_info[:2] == (3, 14)'
+"$test/unpacked/python/bin/python3" -c 'import numpy, pandas, sortedcontainers'
 
 jq -n --arg sha256 "$(shasum -a 256 "$archive" | cut -d' ' -f1)" --arg cxx "$cxx" \
   '{sha256: $sha256, cxx: $cxx, python: "python/bin/python3", clangd: "", flags: ["-static-libstdc++", "-static-libgcc"], sdk: true}' > "$out/$name.json"
